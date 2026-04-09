@@ -1,0 +1,42 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+
+function App() {
+  const [tasks, setTasks] = useState([]);
+  const [text, setText] = useState("");
+
+  const fetchTasks = async () => {
+    const res = await axios.get("http://localhost:5000/tasks");
+    setTasks(res.data);
+  };
+
+  const addTask = async () => {
+    await axios.post("http://localhost:5000/tasks", { text });
+    setText("");
+    fetchTasks();
+  };
+
+  const deleteTask = async (id) => {
+    await axios.delete(`http://localhost:5000/tasks/${id}`);
+    fetchTasks();
+  };
+
+  useEffect(() => { fetchTasks(); }, []);
+
+  return (
+    <div>
+      <h1>Task Manager</h1>
+      <input value={text} onChange={e => setText(e.target.value)} />
+      <button onClick={addTask}>Add</button>
+
+      {tasks.map(t => (
+        <div key={t.id}>
+          {t.text}
+          <button onClick={() => deleteTask(t.id)}>Delete</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
